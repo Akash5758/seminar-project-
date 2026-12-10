@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Attendance System</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+body{font-family:Arial;text-align:center;padding:20px;background:#f2f2f2}
+h1{color:#1a73e8}
+button{padding:12px 20px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:16px}
+#reader{width:300px;margin:20px auto;background:#fff;padding:10px;border-radius:10px}
+table{width:100%;background:#fff;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:10px}
+input{padding:10px;width:80%;margin:10px;border-radius:8px;border:1px solid #ccc}
+</style>
+</head>
+<body>
+<h1>📷 QR Attendance System</h1>
+<p>Akash Singh - 12212760 | Seminar Project</p>
+
+<input id="nameInput" placeholder="Apna Naam / Roll No. likho">
+<br>
+<button onclick="startScan()">Scan QR & Mark Attendance</button>
+
+<div id="reader"></div>
+<div id="result"></div>
+
+<h2>Today's Attendance</h2>
+<table>
+<tr><th>Name</th><th>Time</th><th>Status</th></tr>
+<tbody id="list"></tbody>
+</table>
+<br>
+<button onclick="clearAll()">Clear All</button>
+
+<script>
+let list = JSON.parse(localStorage.getItem('att')||'[]');
+function show(){
+  document.getElementById('list').innerHTML = list.map(x=>`<tr><td>${x.name}</td><td>${x.time}</td><td>✅ Present</td></tr>`).join('');
+}
+show();
+function startScan(){
+  let name = document.getElementById('nameInput').value || 'Student';
+  let html5Qr = new Html5Qrcode("reader");
+  html5Qr.start({facingMode:"environment"}, {fps:10, qrbox:250},
+  (text)=>{
+    html5Qr.stop();
+    let time = new Date().toLocaleString();
+    list.push({name: name + ' - ' + text, time: time});
+    localStorage.setItem('att', JSON.stringify(list));
+    show();
+    document.getElementById('result').innerHTML = '<h3>✅ Attendance Marked: '+name+'</h3>';
+  });
+}
+function clearAll(){ localStorage.removeItem('att'); list=[]; show(); }
+</script>
+</body>
+</html>
